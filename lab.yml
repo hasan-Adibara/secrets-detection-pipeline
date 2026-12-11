@@ -1,0 +1,21 @@
+# Secrets detection pipeline -- exact rules first, entropy second, and a
+# revocation clock that starts at detection. All credentials in the fixture
+# are fake.
+#
+# Recipe (VM or container, reproducible in under 30 minutes):
+#   docker compose up -d scan
+#   docker compose exec scan python /lab/scan.py
+#
+# Push-time prevention (the README's main point) is the same rule set wired
+# into a pre-receive hook; this lab runs the offline half.
+
+services:
+  scan:
+    image: python:3.12-alpine
+    container_name: secrets-scan
+    working_dir: /lab
+    volumes:
+      - ../v5-poc/secrets-detection-pipeline-poc.py:/lab/scan.py:ro
+      - ./secrets-detection-pipeline-fixture:/lab/fixture:ro
+    command: >
+      sh -c "python /lab/scan.py /lab/fixture"
